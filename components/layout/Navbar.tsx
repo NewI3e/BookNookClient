@@ -1,9 +1,8 @@
 "use client"
 
 import * as React from "react"
-import Image from "next/image"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import {
   BookOpen,
@@ -16,6 +15,7 @@ import {
   X,
 } from "lucide-react"
 
+import { useAuth } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
 interface NavItem {
@@ -32,18 +32,11 @@ const NAV_ITEMS: NavItem[] = [
   { label: "My Borrows", href: "/my-borrows", private: true },
 ]
 
-// Placeholder user until BetterAuth session is wired up
-const DEMO_USER = {
-  name: "Sarah Jenkins",
-  email: "sarah@booknook.lib",
-  image:
-    "",
-}
-
 export function Navbar() {
   const pathname = usePathname()
+  const router = useRouter()
   const { resolvedTheme, setTheme } = useTheme()
-  const [isLoggedIn, setIsLoggedIn] = React.useState(true)
+  const { user, isLoggedIn, logout } = useAuth()
   const [dropdownOpen, setDropdownOpen] = React.useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false)
   const dropdownRef = React.useRef<HTMLDivElement>(null)
@@ -139,7 +132,7 @@ export function Navbar() {
           </button>
 
           {/* Desktop Auth / Profile */}
-          {isLoggedIn ? (
+          {isLoggedIn && user ? (
             <div className="relative" ref={dropdownRef}>
               <button
                 type="button"
@@ -148,14 +141,17 @@ export function Navbar() {
                 aria-haspopup="menu"
                 className="flex items-center gap-1.5 rounded-full border border-border bg-card p-1 pr-2.5 transition-colors hover:bg-muted/60"
               >
-                <span className="relative h-7 w-7 overflow-hidden rounded-full bg-secondary">
-                  <Image
-                    src={DEMO_USER.image}
-                    alt={DEMO_USER.name}
-                    fill
-                    sizes="28px"
-                    className="object-cover"
-                  />
+                <span className="relative flex h-7 w-7 items-center justify-center overflow-hidden rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">
+                  {user.photoUrl ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={user.photoUrl}
+                      alt={user.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    user.name.charAt(0).toUpperCase()
+                  )}
                 </span>
                 <ChevronDown
                   className={cn(
@@ -171,11 +167,9 @@ export function Navbar() {
                   className="absolute right-0 mt-2 w-56 origin-top-right rounded-2xl border border-border bg-popover p-1.5 text-popover-foreground shadow-lg"
                 >
                   <div className="border-b border-border px-3 py-2.5">
-                    <p className="truncate text-sm font-medium">
-                      {DEMO_USER.name}
-                    </p>
+                    <p className="truncate text-sm font-medium">{user.name}</p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {DEMO_USER.email}
+                      {user.email}
                     </p>
                   </div>
 
@@ -194,8 +188,9 @@ export function Navbar() {
                       type="button"
                       role="menuitem"
                       onClick={() => {
-                        setIsLoggedIn(false)
+                        logout()
                         setDropdownOpen(false)
+                        router.push("/login")
                       }}
                       className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-destructive transition-colors hover:bg-destructive/10"
                     >
