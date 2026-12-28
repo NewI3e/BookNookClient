@@ -1,0 +1,394 @@
+"use client"
+
+import * as React from "react"
+import Link from "next/link"
+import { useRouter } from "next/navigation"
+import {
+  ArrowLeft,
+  BookOpen,
+  Calendar,
+  Loader2,
+  User,
+  X,
+} from "lucide-react"
+import { toast } from "sonner"
+
+import type { Book } from "@/components/books/AllBooksCatalog"
+import { API_BASE_URL, useAuth } from "@/lib/auth"
+import { cn } from "@/lib/utils"
+
+interface BookDetailsViewProps {
+  bookId: string
+}
+
+function getDefaultReturnDate(): string {
+  const date = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000)
+  return date.toISOString().split("T")[0]
+}
+
+function getMinReturnDate(): string {
+  const date = new Date(Date.now() + 24 * 60 * 60 * 1000)
+  return date.toISOString().split("T")[0]
+}
+
+export function BookDetailsView({ bookId }: BookDetailsViewProps) {
+  const router = useRouter()
+  const { user, token, isLoggedIn } = useAuth()
+
+  const [book, setBook] = React.useState<Book | null>(null)
+  const [isLoading, setIsLoading] = React.useState(true)
+  const [error, setError] = React.useState<string | null>(null)
+
+  const [borrowModalOpen, setBorrowModalOpen] = React.useState(false)
+  const [returnDate, setReturnDate] = React.useState(getDefaultReturnDate)
+  const [isBorrowing, setIsBorrowing] = React.useState(false)
+
+  // Private route: redirect unauthenticated users to /login
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (!isLoggedIn) {
+        router.push("/login")
+      }
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [isLoggedIn, router])
+
+  // Fetch book details
+  React.useEffect(() => {
+    let cancelled = false
+
+    fetch(`${API_BASE_URL}/books/${bookId}`, { cache: "no-store" })
+      .then(async (res) => {
+        const data = await res.json().catch(() => null)
+        if (!res.ok) {
+          throw new Error(data?.message || "Failed to load book details.")
+        }
+        return data as Book
+      })
+      .then((data) => {
+        if (!cancelled) {
+          setBook(data)
+          setError(null)
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Unable to load book details."
+          )
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setIsLoading(false)
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [bookId])
+
+  async function handleConfirmBorrow(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!book) return
+
+    if (!token) {
+      toast.error("Please login first to borrow a book.")
+      router.push("/login")
+      return
+    }
+
+    setIsBorrowing(true)
+
+    try {
+      const response = await fetch(`${API_BASE_URL}/borrows`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          bookId: book._id,
+          returnDate,
+        }),
+      })
+
+      const data = await response.json().catch(() => null)
+
+      if (!response.ok) {
+        throw new Error(data?.message || "Failed to borrow book.")
+      }
+
+      setBook((prev) =>
+        prev
+          ? {
+              ...prev,
+              totalCopies:
+                typeof data?.totalCopies === "number"
+                  ? data.totalCopies
+                  : Math.max(0, (prev.totalCopies ?? 1) - 1),
+            }
+          : prev
+      )
+
+      toast.success(`You borrowed "${book.title}"!`)
+      setBorrowModalOpen(false)
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Failed to borrow book."
+      )
+    } finally {
+      setIsBorrowing(false)
+    }
+  }
+
+  if (!isLoggedIn) {
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-4">
+        <Loader2 className="h-8 w-8 animate-spin text-[#0B4635] dark:text-[#7CD4B2]" />
+        <p className="text-sm text-muted-foreground">
+          Checking your session...
+        </p>
+      </div>
+    )
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-4">
+        <Loader2 className="h-8 w-8 animate-spin text-[#0B4635] dark:text-[#7CD4B2]" />
+        <p className="text-sm text-muted-foreground">
+          Loading book details...
+        </p>
+      </div>
+    )
+  }
+
+  if (error || !book) {
+    return (
+      <section className="mx-auto max-w-3xl px-4 py-12 text-center sm:px-6">
+        <div className="rounded-2xl border border-border bg-card p-10 shadow-sm">
+          <p className="text-sm font-medium text-destructive">
+            {error || "Book not found."}
+          </p>
+          <Link
+            href="/books"
+            className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#0B4635] px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#09392b]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to All Books
+          </Link>
+        </div>
+      </section>
+    )
+  }
+
+  const copies = book.totalCopies ?? 1
+  const isAvailable = copies > 0
+
+  return (
+    <section className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+      <Link
+        href="/books"
+        className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Back to All Books
+      </Link>
+
+      <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-border bg-card shadow-sm md:grid-cols-12">
+        {/* Book Cover */}
+        <div className="relative aspect-[3/4] w-full bg-muted md:col-span-5 md:aspect-auto md:min-h-[460px]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={book.image}
+            alt={book.title}
+            className="h-full w-full object-cover"
+          />
+        </div>
+
+        {/* Book Information */}
+        <div className="flex flex-col justify-between p-6 sm:p-8 md:col-span-7">
+          <div>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="rounded-full bg-[#FAF1E6] px-3 py-1 text-xs font-medium text-[#A85D24] dark:bg-[#2C2318] dark:text-[#E09254]">
+                {book.category}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground">
+                <span
+                  className={cn(
+                    "h-1.5 w-1.5 rounded-full",
+                    isAvailable ? "bg-emerald-600" : "bg-destructive"
+                  )}
+                />
+                {isAvailable ? `${copies} Copies Available` : "Not Available"}
+              </span>
+            </div>
+
+            <h1 className="mt-4 font-serif text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              {book.title}
+            </h1>
+            <p className="mt-1.5 text-base text-muted-foreground">
+              by <span className="font-medium text-foreground">{book.author}</span>
+            </p>
+
+            <div className="mt-6 border-t border-border/80 pt-5">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                About this book
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-foreground/90">
+                {book.description}
+              </p>
+            </div>
+
+            {(book.userName || book.userEmail) && (
+              <div className="mt-6 flex items-center gap-3 rounded-xl border border-border bg-background/60 p-3.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EBF2EE] text-[#0B4635] dark:bg-[#1E2C26] dark:text-[#7CD4B2]">
+                  <User className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium text-muted-foreground">
+                    Shared by
+                  </p>
+                  <p className="truncate text-sm font-medium text-foreground">
+                    {book.userName || book.userEmail}
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-border/80 pt-6">
+            <button
+              type="button"
+              disabled={!isAvailable}
+              onClick={() => {
+                if (!isLoggedIn) {
+                  router.push("/login")
+                  return
+                }
+                setBorrowModalOpen(true)
+              }}
+              className="inline-flex items-center gap-2 rounded-full bg-[#0B4635] px-7 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#09392b] disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground"
+            >
+              <BookOpen className="h-4 w-4" />
+              {isAvailable ? "Borrow This Book" : "Not Available"}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Borrow Modal */}
+      {borrowModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="borrow-modal-title"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl sm:p-7">
+            <div className="mb-5 flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A85D24] dark:text-[#E09254]">
+                  Confirm borrow
+                </p>
+                <h2
+                  id="borrow-modal-title"
+                  className="mt-1 font-serif text-2xl font-bold text-foreground"
+                >
+                  {book.title}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBorrowModalOpen(false)}
+                aria-label="Close borrow modal"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmBorrow} className="space-y-4">
+              <div>
+                <label
+                  htmlFor="borrow-user-name"
+                  className="mb-1.5 block text-xs font-medium text-foreground"
+                >
+                  User Name
+                </label>
+                <input
+                  id="borrow-user-name"
+                  type="text"
+                  readOnly
+                  value={user?.name || ""}
+                  className="w-full cursor-not-allowed rounded-lg border border-input bg-muted/70 px-3.5 py-2.5 text-sm text-muted-foreground focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="borrow-user-email"
+                  className="mb-1.5 block text-xs font-medium text-foreground"
+                >
+                  User Email
+                </label>
+                <input
+                  id="borrow-user-email"
+                  type="email"
+                  readOnly
+                  value={user?.email || ""}
+                  className="w-full cursor-not-allowed rounded-lg border border-input bg-muted/70 px-3.5 py-2.5 text-sm text-muted-foreground focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="borrow-return-date"
+                  className="mb-1.5 block text-xs font-medium text-foreground"
+                >
+                  Return Date
+                </label>
+                <div className="relative">
+                  <Calendar className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <input
+                    id="borrow-return-date"
+                    type="date"
+                    required
+                    min={getMinReturnDate()}
+                    value={returnDate}
+                    onChange={(e) => setReturnDate(e.target.value)}
+                    className="w-full rounded-lg border border-input bg-background/60 py-2.5 pr-3.5 pl-10 text-sm text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setBorrowModalOpen(false)}
+                  className="rounded-full border border-border px-5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isBorrowing}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#0B4635] px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#09392b] disabled:opacity-60"
+                >
+                  {isBorrowing && (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  )}
+                  {isBorrowing ? "Borrowing..." : "Confirm Borrow"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
