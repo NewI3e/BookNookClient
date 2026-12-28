@@ -8,7 +8,13 @@ export const metadata: Metadata = {
   description: "Sign in to borrow books, add titles, and manage your shelf.",
 }
 
-export default function LoginPage() {
+interface LoginPageProps {
+  searchParams: Promise<{ redirect?: string }>
+}
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const { redirect } = await searchParams
+
   return (
     <AuthCard
       badge="Community Library"
@@ -18,7 +24,7 @@ export default function LoginPage() {
       title="Login to BookNook"
       subtitle="Sign in to borrow books, add titles, and manage your shelf."
     >
-      <LoginForm />
+      <LoginForm redirectTo={redirect} />
     </AuthCard>
   )
 }

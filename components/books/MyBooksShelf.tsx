@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   BookOpen,
   ChevronDown,
@@ -16,12 +16,13 @@ import { toast } from "sonner"
 
 import type { Book } from "@/components/books/AllBooksCatalog"
 import { FriendlyErrorCard } from "@/components/ui/FriendlyErrorCard"
-import { API_BASE_URL, useAuth } from "@/lib/auth"
+import { API_BASE_URL, getLoginUrl, useAuth } from "@/lib/auth"
 
 const CATEGORIES = ["Fiction", "Science", "History", "Kids", "Others"] as const
 
 export function MyBooksShelf() {
   const router = useRouter()
+  const pathname = usePathname()
   const { user, token, isLoggedIn } = useAuth()
 
   const [books, setBooks] = React.useState<Book[]>([])
@@ -51,11 +52,11 @@ export function MyBooksShelf() {
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
       if (!isLoggedIn) {
-        router.push("/login")
+        router.push(getLoginUrl(pathname))
       }
     }, 300)
     return () => window.clearTimeout(timer)
-  }, [isLoggedIn, router])
+  }, [isLoggedIn, pathname, router])
 
   // Fetch only the logged-in user's books
   React.useEffect(() => {
@@ -150,7 +151,7 @@ export function MyBooksShelf() {
 
     if (!token) {
       toast.error("Please login again to update this book.")
-      router.push("/login")
+      router.push(getLoginUrl(pathname))
       return
     }
 
@@ -213,7 +214,7 @@ export function MyBooksShelf() {
 
     if (!token) {
       toast.error("Please login again to delete this book.")
-      router.push("/login")
+      router.push(getLoginUrl(pathname))
       return
     }
 

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   ChevronDown,
   Loader2,
@@ -11,13 +11,14 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
-import { API_BASE_URL, useAuth } from "@/lib/auth"
+import { API_BASE_URL, getLoginUrl, useAuth } from "@/lib/auth"
 
 const CATEGORIES = ["Fiction", "Science", "History", "Kids", "Others"] as const
 
 export function AddBookForm() {
   const router = useRouter()
-  const { user, token } = useAuth()
+  const pathname = usePathname()
+  const { user, token, isLoggedIn } = useAuth()
   const userName = user?.name || ""
   const userEmail = user?.email || ""
   const [title, setTitle] = React.useState("")
@@ -30,6 +31,15 @@ export function AddBookForm() {
   const [isSubmitting, setIsSubmitting] = React.useState(false)
 
   const fileInputRef = React.useRef<HTMLInputElement>(null)
+
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (!isLoggedIn) {
+        router.push(getLoginUrl(pathname))
+      }
+    }, 300)
+    return () => window.clearTimeout(timer)
+  }, [isLoggedIn, pathname, router])
 
   React.useEffect(() => {
     return () => {
@@ -78,7 +88,7 @@ export function AddBookForm() {
 
     if (!token) {
       toast.error("Please login first to add a book.")
-      router.push("/login")
+      router.push(getLoginUrl(pathname))
       return
     }
 

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   BookMarked,
   BookOpen,
@@ -16,6 +16,7 @@ import { toast } from "sonner"
 import { FriendlyErrorCard } from "@/components/ui/FriendlyErrorCard"
 import {
   API_BASE_URL,
+  getLoginUrl,
   setAuthSession,
   useAuth,
   type AuthUser,
@@ -44,6 +45,7 @@ function formatMemberSince(value?: string): string {
 
 export function MyProfileView() {
   const router = useRouter()
+  const pathname = usePathname()
   const { user, token, isLoggedIn } = useAuth()
 
   const [isLoading, setIsLoading] = React.useState(true)
@@ -69,11 +71,11 @@ export function MyProfileView() {
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
       if (!isLoggedIn) {
-        router.push("/login")
+        router.push(getLoginUrl(pathname))
       }
     }, 300)
     return () => window.clearTimeout(timer)
-  }, [isLoggedIn, router])
+  }, [isLoggedIn, pathname, router])
 
   // Load profile and library activity stats
   React.useEffect(() => {
@@ -155,7 +157,7 @@ export function MyProfileView() {
 
     if (!token) {
       toast.error("Please login again to update your profile.")
-      router.push("/login")
+      router.push(getLoginUrl(pathname))
       return
     }
 

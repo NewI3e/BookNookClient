@@ -2,12 +2,12 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { BookOpen, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { FriendlyErrorCard } from "@/components/ui/FriendlyErrorCard"
-import { API_BASE_URL, useAuth } from "@/lib/auth"
+import { API_BASE_URL, getLoginUrl, useAuth } from "@/lib/auth"
 
 interface BorrowRecord {
   _id: string
@@ -28,6 +28,7 @@ function formatDate(value: string): string {
 
 export function MyBorrowsTable() {
   const router = useRouter()
+  const pathname = usePathname()
   const { token, isLoggedIn } = useAuth()
 
   const [borrows, setBorrows] = React.useState<BorrowRecord[]>([])
@@ -40,11 +41,11 @@ export function MyBorrowsTable() {
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
       if (!isLoggedIn) {
-        router.push("/login")
+        router.push(getLoginUrl(pathname))
       }
     }, 300)
     return () => window.clearTimeout(timer)
-  }, [isLoggedIn, router])
+  }, [isLoggedIn, pathname, router])
 
   // Fetch logged-in user's borrows
   React.useEffect(() => {
@@ -93,7 +94,7 @@ export function MyBorrowsTable() {
   async function handleReturnBook(borrow: BorrowRecord) {
     if (!token) {
       toast.error("Please login again to return this book.")
-      router.push("/login")
+      router.push(getLoginUrl(pathname))
       return
     }
 

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import {
   ArrowLeft,
   BookOpen,
@@ -15,7 +15,7 @@ import { toast } from "sonner"
 
 import type { Book } from "@/components/books/AllBooksCatalog"
 import { FriendlyErrorCard } from "@/components/ui/FriendlyErrorCard"
-import { API_BASE_URL, useAuth } from "@/lib/auth"
+import { API_BASE_URL, getLoginUrl, useAuth } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
 interface BookDetailsViewProps {
@@ -34,6 +34,7 @@ function getMinReturnDate(): string {
 
 export function BookDetailsView({ bookId }: BookDetailsViewProps) {
   const router = useRouter()
+  const pathname = usePathname()
   const { user, token, isLoggedIn } = useAuth()
 
   const [book, setBook] = React.useState<Book | null>(null)
@@ -51,11 +52,11 @@ export function BookDetailsView({ bookId }: BookDetailsViewProps) {
   React.useEffect(() => {
     const timer = window.setTimeout(() => {
       if (!isLoggedIn) {
-        router.push("/login")
+        router.push(getLoginUrl(pathname))
       }
     }, 300)
     return () => window.clearTimeout(timer)
-  }, [isLoggedIn, router])
+  }, [isLoggedIn, pathname, router])
 
   // Fetch book details
   React.useEffect(() => {
@@ -103,7 +104,7 @@ export function BookDetailsView({ bookId }: BookDetailsViewProps) {
 
     if (!token) {
       toast.error("Please login first to borrow a book.")
-      router.push("/login")
+      router.push(getLoginUrl(pathname))
       return
     }
 
@@ -312,7 +313,7 @@ export function BookDetailsView({ bookId }: BookDetailsViewProps) {
               disabled={!isAvailable}
               onClick={() => {
                 if (!isLoggedIn) {
-                  router.push("/login")
+                  router.push(getLoginUrl(pathname))
                   return
                 }
                 setBorrowModalOpen(true)

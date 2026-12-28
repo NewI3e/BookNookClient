@@ -6,11 +6,21 @@ import { useRouter } from "next/navigation"
 import { Loader2, UploadCloud, X } from "lucide-react"
 import { toast } from "sonner"
 
-import { API_BASE_URL } from "@/lib/auth"
+import {
+  API_BASE_URL,
+  getLoginUrl,
+  getSafeRedirectPath,
+} from "@/lib/auth"
 import { authClient } from "@/lib/auth-client"
 
-export function RegisterForm() {
+interface RegisterFormProps {
+  redirectTo?: string
+}
+
+export function RegisterForm({ redirectTo = "/" }: RegisterFormProps) {
   const router = useRouter()
+  const safeRedirect = getSafeRedirectPath(redirectTo)
+  const loginHref = getLoginUrl(safeRedirect)
   const [name, setName] = React.useState("")
   const [email, setEmail] = React.useState("")
   const [photoFile, setPhotoFile] = React.useState<File | null>(null)
@@ -25,7 +35,7 @@ export function RegisterForm() {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: safeRedirect,
       })
       if (error) {
         toast.error(error.message || "Google sign-in failed.")
@@ -135,7 +145,7 @@ export function RegisterForm() {
       }
 
       toast.success("Account created! Please login to continue.")
-      router.push("/login")
+      router.push(loginHref)
     } catch {
       const message = "Unable to connect to the server. Please try again."
       setErrorMessage(message)
@@ -345,7 +355,7 @@ export function RegisterForm() {
       <p className="pt-1 text-center text-xs text-muted-foreground">
         Already have an account?{" "}
         <Link
-          href="/login"
+          href={loginHref}
           className="font-semibold text-primary hover:underline"
         >
           Login here

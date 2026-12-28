@@ -8,7 +8,15 @@ export const metadata: Metadata = {
   description: "Create your reader profile to start sharing and borrowing books.",
 }
 
-export default function RegisterPage() {
+interface RegisterPageProps {
+  searchParams: Promise<{ redirect?: string }>
+}
+
+export default async function RegisterPage({
+  searchParams,
+}: RegisterPageProps) {
+  const { redirect } = await searchParams
+
   return (
     <AuthCard
       badge="Neighborhood Readers"
@@ -18,7 +26,7 @@ export default function RegisterPage() {
       title="Join BookNook"
       subtitle="Create your reader profile to start sharing and borrowing books."
     >
-      <RegisterForm />
+      <RegisterForm redirectTo={redirect} />
     </AuthCard>
   )
 }

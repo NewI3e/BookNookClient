@@ -78,6 +78,26 @@ export function clearAuthSession() {
   notify()
 }
 
+export function getSafeRedirectPath(
+  raw: string | null | undefined,
+  fallback = "/"
+): string {
+  if (!raw) return fallback
+  const trimmed = raw.trim()
+  if (!trimmed.startsWith("/") || trimmed.startsWith("//")) {
+    return fallback
+  }
+  return trimmed
+}
+
+export function getLoginUrl(redirectPath?: string | null): string {
+  const safePath = getSafeRedirectPath(redirectPath, "")
+  if (!safePath || safePath === "/login" || safePath === "/register") {
+    return "/login"
+  }
+  return `/login?redirect=${encodeURIComponent(safePath)}`
+}
+
 export function useAuth() {
   const session = React.useSyncExternalStore(
     subscribe,

@@ -6,11 +6,24 @@ import { useRouter } from "next/navigation"
 import { Loader2, Mail } from "lucide-react"
 import { toast } from "sonner"
 
-import { API_BASE_URL, setAuthSession } from "@/lib/auth"
+import {
+  API_BASE_URL,
+  getSafeRedirectPath,
+  setAuthSession,
+} from "@/lib/auth"
 import { authClient } from "@/lib/auth-client"
 
-export function LoginForm() {
+interface LoginFormProps {
+  redirectTo?: string
+}
+
+export function LoginForm({ redirectTo = "/" }: LoginFormProps) {
   const router = useRouter()
+  const safeRedirect = getSafeRedirectPath(redirectTo)
+  const registerHref =
+    safeRedirect !== "/"
+      ? `/register?redirect=${encodeURIComponent(safeRedirect)}`
+      : "/register"
   const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
   const [errorMessage, setErrorMessage] = React.useState("")
@@ -22,7 +35,7 @@ export function LoginForm() {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: safeRedirect,
       })
       if (error) {
         toast.error(error.message || "Google sign-in failed.")
@@ -70,7 +83,7 @@ export function LoginForm() {
       })
 
       toast.success(`Welcome back, ${data.user.name}!`)
-      router.push("/")
+      router.push(safeRedirect)
     } catch {
       const message = "Unable to connect to the server. Please try again."
       setErrorMessage(message)
@@ -194,7 +207,7 @@ export function LoginForm() {
       <p className="pt-1 text-center text-xs text-muted-foreground">
         New to BookNook?{" "}
         <Link
-          href="/register"
+          href={registerHref}
           className="font-semibold text-primary hover:underline"
         >
           Create an account
