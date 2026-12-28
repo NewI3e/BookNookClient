@@ -30,10 +30,18 @@ const FILTER_CATEGORIES = [
   "Others",
 ] as const
 
-export function AllBooksCatalog() {
+interface AllBooksCatalogProps {
+  initialCategory?: string
+}
+
+export function AllBooksCatalog({ initialCategory }: AllBooksCatalogProps) {
+  const matchedCategory = FILTER_CATEGORIES.find(
+    (c) => c.toLowerCase() === initialCategory?.toLowerCase()
+  )
   const [books, setBooks] = React.useState<Book[]>([])
-  const [selectedCategory, setSelectedCategory] =
-    React.useState<string>("All")
+  const [selectedCategory, setSelectedCategory] = React.useState<string>(
+    matchedCategory || "All"
+  )
   const [isLoading, setIsLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
 

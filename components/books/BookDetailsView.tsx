@@ -22,7 +22,7 @@ interface BookDetailsViewProps {
 }
 
 function getDefaultReturnDate(): string {
-  const date = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000)
+  const date = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
   return date.toISOString().split("T")[0]
 }
 
@@ -193,25 +193,27 @@ export function BookDetailsView({ bookId }: BookDetailsViewProps) {
     <section className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
       <Link
         href="/books"
-        className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+        className="mb-6 inline-flex items-center gap-2 text-xs font-medium text-[#0B4635] transition-opacity hover:opacity-80 dark:text-[#7CD4B2]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to All Books
       </Link>
 
-      <div className="grid grid-cols-1 overflow-hidden rounded-3xl border border-border bg-card shadow-sm md:grid-cols-12">
+      <div className="grid grid-cols-1 gap-8 rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8 md:grid-cols-12">
         {/* Book Cover */}
-        <div className="relative aspect-[3/4] w-full bg-muted md:col-span-5 md:aspect-auto md:min-h-[460px]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={book.image}
-            alt={book.title}
-            className="h-full w-full object-cover"
-          />
+        <div className="md:col-span-5">
+          <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-border/60 bg-muted shadow-md">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={book.image}
+              alt={book.title}
+              className="h-full w-full object-cover"
+            />
+          </div>
         </div>
 
         {/* Book Information */}
-        <div className="flex flex-col justify-between p-6 sm:p-8 md:col-span-7">
+        <div className="flex flex-col justify-between md:col-span-7">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="rounded-full bg-[#FAF1E6] px-3 py-1 text-xs font-medium text-[#A85D24] dark:bg-[#2C2318] dark:text-[#E09254]">
@@ -232,36 +234,61 @@ export function BookDetailsView({ bookId }: BookDetailsViewProps) {
               {book.title}
             </h1>
             <p className="mt-1.5 text-base text-muted-foreground">
-              by <span className="font-medium text-foreground">{book.author}</span>
+              by{" "}
+              <span className="font-medium text-foreground">{book.author}</span>
             </p>
 
-            <div className="mt-6 border-t border-border/80 pt-5">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-muted-foreground">
-                About this book
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-foreground/90">
-                {book.description}
-              </p>
+            <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
+              {book.description}
+            </p>
+
+            {/* Book Metadata Pills */}
+            <div className="mt-6 grid grid-cols-3 gap-3">
+              <div className="rounded-xl border border-border bg-background/60 px-3.5 py-2.5">
+                <p className="text-[11px] text-muted-foreground">Loan Period</p>
+                <p className="mt-0.5 text-xs font-semibold text-foreground sm:text-sm">
+                  14 Days
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-background/60 px-3.5 py-2.5">
+                <p className="text-[11px] text-muted-foreground">Language</p>
+                <p className="mt-0.5 text-xs font-semibold text-foreground sm:text-sm">
+                  English
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-background/60 px-3.5 py-2.5">
+                <p className="text-[11px] text-muted-foreground">Condition</p>
+                <p className="mt-0.5 text-xs font-semibold text-foreground sm:text-sm">
+                  Hardcover
+                </p>
+              </div>
             </div>
 
+            {/* Added By Card */}
             {(book.userName || book.userEmail) && (
-              <div className="mt-6 flex items-center gap-3 rounded-xl border border-border bg-background/60 p-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EBF2EE] text-[#0B4635] dark:bg-[#1E2C26] dark:text-[#7CD4B2]">
-                  <User className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[11px] font-medium text-muted-foreground">
-                    Shared by
-                  </p>
-                  <p className="truncate text-sm font-medium text-foreground">
-                    {book.userName || book.userEmail}
-                  </p>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/60 p-3.5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EBF2EE] text-[#0B4635] dark:bg-[#1E2C26] dark:text-[#7CD4B2]">
+                    <User className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium text-muted-foreground">
+                      Added by
+                    </p>
+                    <p className="truncate text-xs font-medium text-foreground sm:text-sm">
+                      {book.userName || "BookNook Member"}
+                      {book.userEmail ? ` · ${book.userEmail}` : ""}
+                    </p>
+                  </div>
                 </div>
+                <span className="rounded-full bg-[#EBF2EE] px-3 py-1 text-[11px] font-medium text-[#0B4635] dark:bg-[#1E2C26] dark:text-[#7CD4B2]">
+                  Community Lender
+                </span>
               </div>
             )}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-border/80 pt-6">
+          <div className="mt-6 flex flex-wrap items-center gap-3 pt-2">
             <button
               type="button"
               disabled={!isAvailable}

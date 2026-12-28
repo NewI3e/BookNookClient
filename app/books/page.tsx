@@ -8,6 +8,13 @@ export const metadata: Metadata = {
     "Browse the full BookNook catalog and pick a title to borrow.",
 }
 
-export default function AllBooksPage() {
-  return <AllBooksCatalog />
+export default async function AllBooksPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>
+}) {
+  const { category } = await searchParams
+  return (
+    <AllBooksCatalog key={category || "all"} initialCategory={category} />
+  )
 }
