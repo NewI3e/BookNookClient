@@ -25,7 +25,7 @@ export function AuthCard({
     <section className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10 sm:px-6">
       <div className="grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-3xl border border-border bg-card shadow-xl md:grid-cols-12">
         {/* Left Image & Quote Panel */}
-        <div className="relative flex min-h-[240px] flex-col justify-between p-7 text-white md:col-span-5 md:min-h-[540px]">
+        <div className="relative flex min-h-[200px] flex-col justify-between p-6 text-white sm:min-h-[240px] sm:p-7 md:col-span-5 md:min-h-[540px]">
           <Image
             src="/images/image1.jpg"
             alt="Cozy library bookshelves"
@@ -67,7 +67,7 @@ export function AuthCard({
         </div>
 
         {/* Right Form Panel */}
-        <div className="flex flex-col justify-center p-7 sm:p-10 md:col-span-7">
+        <div className="flex flex-col justify-center p-5 sm:p-10 md:col-span-7">
           <div className="mb-6">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A85D24] dark:text-[#E09254]">
               {eyebrow}

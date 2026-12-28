@@ -165,7 +165,7 @@ export function AddBookForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8"
+      className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8"
     >
       <div className="space-y-5">
         {/* Row 1: Book Title & Author Name */}
@@ -280,7 +280,7 @@ export function AddBookForm() {
                 fileInputRef.current?.click()
               }
             }}
-            className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-background/50 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-muted/30"
+            className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-background/50 px-4 py-6 text-center transition-colors hover:border-primary/50 hover:bg-muted/30 sm:px-6 sm:py-8"
           >
             {previewUrl && imageFile ? (
               <div className="flex flex-col items-center gap-3">
@@ -385,7 +385,7 @@ export function AddBookForm() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex items-center gap-2 rounded-full bg-[#0B4635] px-6 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#09392b] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0B4635] px-6 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#09392b] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
             {isSubmitting ? (
               <>

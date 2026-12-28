@@ -202,77 +202,145 @@ export function MyBorrowsTable() {
           </Link>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[600px] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground">
-                  <th className="px-6 py-4">Book</th>
-                  <th className="px-6 py-4">Borrow Date</th>
-                  <th className="px-6 py-4">Return Date</th>
-                  <th className="px-6 py-4 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/80 text-sm">
-                {borrows.map((borrow) => {
-                  const isReturning = returningId === borrow._id
+        <>
+          {/* Mobile Card List */}
+          <div className="space-y-4 md:hidden">
+            {borrows.map((borrow) => {
+              const isReturning = returningId === borrow._id
 
-                  return (
-                    <tr
-                      key={borrow._id}
-                      className="transition-colors hover:bg-muted/25"
-                    >
-                      {/* Book Thumbnail + Title */}
-                      <td className="px-6 py-4">
-                        <Link
-                          href={`/books/${borrow.bookId}`}
-                          className="flex items-center gap-3.5 transition-opacity hover:opacity-85"
-                        >
-                          <div className="h-12 w-9 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={borrow.bookImage}
-                              alt={borrow.bookTitle}
-                              className="h-full w-full object-cover"
-                            />
-                          </div>
-                          <span className="font-serif font-semibold text-foreground">
-                            {borrow.bookTitle}
+              return (
+                <div
+                  key={borrow._id}
+                  className="rounded-2xl border border-border bg-card p-4 shadow-sm"
+                >
+                  <Link
+                    href={`/books/${borrow.bookId}`}
+                    className="flex items-start gap-3.5 transition-opacity hover:opacity-85"
+                  >
+                    <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={borrow.bookImage}
+                        alt={borrow.bookTitle}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate font-serif text-base font-semibold text-foreground">
+                        {borrow.bookTitle}
+                      </h3>
+                      <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                        <div>
+                          <span className="block text-[11px] text-muted-foreground">
+                            Borrowed
                           </span>
-                        </Link>
-                      </td>
+                          <span className="font-medium text-foreground">
+                            {formatDate(borrow.borrowDate)}
+                          </span>
+                        </div>
+                        <div>
+                          <span className="block text-[11px] text-muted-foreground">
+                            Return By
+                          </span>
+                          <span className="font-medium text-[#A85D24] dark:text-[#E09254]">
+                            {formatDate(borrow.returnDate)}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
 
-                      {/* Borrow Date */}
-                      <td className="px-6 py-4 text-muted-foreground">
-                        {formatDate(borrow.borrowDate)}
-                      </td>
-
-                      {/* Return Date */}
-                      <td className="px-6 py-4 font-medium text-[#A85D24] dark:text-[#E09254]">
-                        {formatDate(borrow.returnDate)}
-                      </td>
-
-                      {/* Return Book Button */}
-                      <td className="px-6 py-4 text-right">
-                        <button
-                          type="button"
-                          disabled={isReturning}
-                          onClick={() => handleReturnBook(borrow)}
-                          className="inline-flex items-center gap-2 rounded-full bg-[#0B4635] px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#09392b] disabled:opacity-60"
-                        >
-                          {isReturning && (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          )}
-                          {isReturning ? "Returning..." : "Return Book"}
-                        </button>
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+                  <div className="mt-4 border-t border-border/70 pt-3">
+                    <button
+                      type="button"
+                      disabled={isReturning}
+                      onClick={() => handleReturnBook(borrow)}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0B4635] px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#09392b] disabled:opacity-60"
+                    >
+                      {isReturning && (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      )}
+                      {isReturning ? "Returning..." : "Return Book"}
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
           </div>
-        </div>
+
+          {/* Desktop Table */}
+          <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[600px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground">
+                    <th className="px-6 py-4">Book</th>
+                    <th className="px-6 py-4">Borrow Date</th>
+                    <th className="px-6 py-4">Return Date</th>
+                    <th className="px-6 py-4 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/80 text-sm">
+                  {borrows.map((borrow) => {
+                    const isReturning = returningId === borrow._id
+
+                    return (
+                      <tr
+                        key={borrow._id}
+                        className="transition-colors hover:bg-muted/25"
+                      >
+                        {/* Book Thumbnail + Title */}
+                        <td className="px-6 py-4">
+                          <Link
+                            href={`/books/${borrow.bookId}`}
+                            className="flex items-center gap-3.5 transition-opacity hover:opacity-85"
+                          >
+                            <div className="h-12 w-9 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={borrow.bookImage}
+                                alt={borrow.bookTitle}
+                                className="h-full w-full object-cover"
+                              />
+                            </div>
+                            <span className="font-serif font-semibold text-foreground">
+                              {borrow.bookTitle}
+                            </span>
+                          </Link>
+                        </td>
+
+                        {/* Borrow Date */}
+                        <td className="px-6 py-4 text-muted-foreground">
+                          {formatDate(borrow.borrowDate)}
+                        </td>
+
+                        {/* Return Date */}
+                        <td className="px-6 py-4 font-medium text-[#A85D24] dark:text-[#E09254]">
+                          {formatDate(borrow.returnDate)}
+                        </td>
+
+                        {/* Return Book Button */}
+                        <td className="px-6 py-4 text-right">
+                          <button
+                            type="button"
+                            disabled={isReturning}
+                            onClick={() => handleReturnBook(borrow)}
+                            className="inline-flex items-center gap-2 rounded-full bg-[#0B4635] px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#09392b] disabled:opacity-60"
+                          >
+                            {isReturning && (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            )}
+                            {isReturning ? "Returning..." : "Return Book"}
+                          </button>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
       )}
     </section>
   )

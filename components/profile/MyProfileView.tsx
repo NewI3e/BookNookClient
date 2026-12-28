@@ -340,7 +340,9 @@ export function MyProfileView() {
             <h2 className="mt-4 font-serif text-xl font-bold text-foreground">
               {name || "BookNook Reader"}
             </h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">{email}</p>
+            <p className="mt-0.5 break-all text-xs text-muted-foreground">
+              {email}
+            </p>
 
             <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#FAF1E6] px-3 py-1 text-[11px] font-medium text-[#A85D24] dark:bg-[#2C2318] dark:text-[#E09254]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#A85D24] dark:bg-[#E09254]" />
@@ -392,7 +394,7 @@ export function MyProfileView() {
         <div className="lg:col-span-8">
           <form
             onSubmit={handleSaveChanges}
-            className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8"
+            className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8"
           >
             <div className="mb-6">
               <h2 className="font-serif text-xl font-bold text-foreground">
@@ -447,7 +449,7 @@ export function MyProfileView() {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#0B4635] px-6 py-2.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#09392b] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0B4635] px-6 py-2.5 text-xs font-medium text-white shadow-sm transition-colors hover:bg-[#09392b] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                 >
                   {isSaving ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

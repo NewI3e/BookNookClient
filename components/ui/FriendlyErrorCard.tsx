@@ -23,7 +23,7 @@ export function FriendlyErrorCard({
   const isNotFound = variant === "not-found"
 
   return (
-    <div className="mx-auto w-full max-w-lg rounded-3xl border border-border bg-card p-8 text-center shadow-sm sm:p-10">
+    <div className="mx-auto w-full max-w-lg rounded-2xl border border-border bg-card p-6 text-center shadow-sm sm:rounded-3xl sm:p-10">
       <span
         className={
           isNotFound

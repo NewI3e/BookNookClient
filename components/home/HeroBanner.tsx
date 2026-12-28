@@ -125,10 +125,10 @@ export function HeroBanner() {
                     </p>
 
                     {/* CTA Buttons */}
-                    <div className="mt-7 flex flex-wrap items-center gap-3.5">
+                    <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3.5">
                       <Link
                         href="/books"
-                        className="inline-flex items-center gap-2 rounded-full bg-[#0B4635] px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#09392b]"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0B4635] px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#09392b] sm:w-auto"
                       >
                         Browse Books
                         <ArrowRight className="h-4 w-4" />
@@ -136,7 +136,7 @@ export function HeroBanner() {
 
                       <Link
                         href="/add-book"
-                        className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-[#111827] shadow-sm transition-colors hover:bg-white/90"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-[#111827] shadow-sm transition-colors hover:bg-white/90 sm:w-auto"
                       >
                         <SquarePlus className="h-4 w-4" />
                         Share a Book
@@ -176,7 +176,7 @@ export function HeroBanner() {
                     </div>
 
                     {/* Prev / Next Navigation Buttons */}
-                    <div className="flex w-full items-center justify-end gap-2">
+                    <div className="flex shrink-0 items-center justify-end gap-2">
                       <button
                         type="button"
                         aria-label="Previous slide"

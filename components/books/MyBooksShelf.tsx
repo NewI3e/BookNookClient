@@ -278,7 +278,7 @@ export function MyBooksShelf() {
 
         <Link
           href="/add-book"
-          className="inline-flex w-fit items-center gap-2 rounded-full bg-[#0B4635] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#09392b]"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0B4635] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#09392b] sm:w-fit"
         >
           <SquarePlus className="h-4 w-4" />
           Add Book
@@ -329,83 +329,141 @@ export function MyBooksShelf() {
           </Link>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground">
-                  <th className="px-6 py-4">Book</th>
-                  <th className="px-6 py-4">Author</th>
-                  <th className="px-6 py-4">Category</th>
-                  <th className="px-6 py-4">Copies</th>
-                  <th className="px-6 py-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/80 text-sm">
-                {books.map((book) => (
-                  <tr
-                    key={book._id}
-                    className="transition-colors hover:bg-muted/25"
-                  >
-                    {/* Book Thumbnail + Title */}
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3.5">
-                        <div className="h-12 w-9 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={book.image}
-                            alt={book.title}
-                            className="h-full w-full object-cover"
-                          />
-                        </div>
-                        <span className="font-serif font-semibold text-foreground">
-                          {book.title}
-                        </span>
-                      </div>
-                    </td>
-
-                    {/* Author */}
-                    <td className="px-6 py-4 text-muted-foreground">
+        <>
+          {/* Mobile Card List */}
+          <div className="space-y-4 md:hidden">
+            {books.map((book) => (
+              <div
+                key={book._id}
+                className="rounded-2xl border border-border bg-card p-4 shadow-sm"
+              >
+                <div className="flex items-start gap-3.5">
+                  <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={book.image}
+                      alt={book.title}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate font-serif text-base font-semibold text-foreground">
+                      {book.title}
+                    </h3>
+                    <p className="mt-0.5 truncate text-xs text-muted-foreground">
                       {book.author}
-                    </td>
-
-                    {/* Category Pill */}
-                    <td className="px-6 py-4">
-                      <span className="inline-block rounded-full bg-[#FAF1E6] px-3 py-1 text-xs font-medium text-[#A85D24] dark:bg-[#2C2318] dark:text-[#E09254]">
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className="inline-block rounded-full bg-[#FAF1E6] px-2.5 py-0.5 text-[11px] font-medium text-[#A85D24] dark:bg-[#2C2318] dark:text-[#E09254]">
                         {book.category}
                       </span>
-                    </td>
+                      <span className="text-xs font-medium text-foreground">
+                        {book.totalCopies ?? 1}{" "}
+                        {(book.totalCopies ?? 1) === 1 ? "copy" : "copies"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
 
-                    {/* Copies */}
-                    <td className="px-6 py-4 font-medium text-foreground">
-                      {book.totalCopies ?? 1}
-                    </td>
-
-                    {/* Actions */}
-                    <td className="px-6 py-4">
-                      <div className="flex items-center justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(book)}
-                          className="rounded-full border border-border bg-card px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setDeletingBook(book)}
-                          className="rounded-full bg-[#C82323] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#a81c1c]"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                <div className="mt-4 flex items-center gap-2 border-t border-border/70 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(book)}
+                    className="flex-1 rounded-full border border-border bg-card px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingBook(book)}
+                    className="flex-1 rounded-full bg-[#C82323] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#a81c1c]"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
-        </div>
+
+          {/* Desktop Table */}
+          <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-sm md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground">
+                    <th className="px-6 py-4">Book</th>
+                    <th className="px-6 py-4">Author</th>
+                    <th className="px-6 py-4">Category</th>
+                    <th className="px-6 py-4">Copies</th>
+                    <th className="px-6 py-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/80 text-sm">
+                  {books.map((book) => (
+                    <tr
+                      key={book._id}
+                      className="transition-colors hover:bg-muted/25"
+                    >
+                      {/* Book Thumbnail + Title */}
+                      <td className="px-6 py-4">
+                        <div className="flex items-center gap-3.5">
+                          <div className="h-12 w-9 shrink-0 overflow-hidden rounded-md border border-border bg-muted">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={book.image}
+                              alt={book.title}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                          <span className="font-serif font-semibold text-foreground">
+                            {book.title}
+                          </span>
+                        </div>
+                      </td>
+
+                      {/* Author */}
+                      <td className="px-6 py-4 text-muted-foreground">
+                        {book.author}
+                      </td>
+
+                      {/* Category Pill */}
+                      <td className="px-6 py-4">
+                        <span className="inline-block rounded-full bg-[#FAF1E6] px-3 py-1 text-xs font-medium text-[#A85D24] dark:bg-[#2C2318] dark:text-[#E09254]">
+                          {book.category}
+                        </span>
+                      </td>
+
+                      {/* Copies */}
+                      <td className="px-6 py-4 font-medium text-foreground">
+                        {book.totalCopies ?? 1}
+                      </td>
+
+                      {/* Actions */}
+                      <td className="px-6 py-4">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(book)}
+                            className="rounded-full border border-border bg-card px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeletingBook(book)}
+                            className="rounded-full bg-[#C82323] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#a81c1c]"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
       )}
 
       {/* Edit Book Modal */}
@@ -416,7 +474,7 @@ export function MyBooksShelf() {
           aria-modal="true"
           aria-labelledby="edit-book-modal-title"
         >
-          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-xl sm:p-7">
+          <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-xl sm:p-7">
             <div className="mb-5 flex items-start justify-between gap-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A85D24] dark:text-[#E09254]">
@@ -612,7 +670,7 @@ export function MyBooksShelf() {
           aria-modal="true"
           aria-labelledby="delete-book-modal-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-xl sm:p-6">
             <div className="flex items-start gap-3.5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive">
                 <Trash2 className="h-5 w-5" />
