@@ -6,6 +6,7 @@ import { ArrowRight, BookOpen, Loader2 } from "lucide-react"
 
 import type { Book } from "@/components/books/AllBooksCatalog"
 import { BookCard } from "@/components/books/BookCard"
+import { FriendlyErrorCard } from "@/components/ui/FriendlyErrorCard"
 import { API_BASE_URL } from "@/lib/auth"
 
 export function NewArrivals() {
@@ -83,8 +84,15 @@ export function NewArrivals() {
           </p>
         </div>
       ) : error ? (
-        <div className="flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-2xl border border-destructive/30 bg-card p-8 text-center">
-          <p className="text-sm font-medium text-destructive">{error}</p>
+        <div className="py-4">
+          <FriendlyErrorCard
+            variant="server"
+            badge="Library Unavailable"
+            title="Couldn't Load New Arrivals"
+            description="We're having trouble loading the latest books right now. Please check back shortly."
+            secondaryHref="/books"
+            secondaryLabel="Browse All Books"
+          />
         </div>
       ) : books.length === 0 ? (
         <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-10 text-center">

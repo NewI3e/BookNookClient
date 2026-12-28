@@ -5,6 +5,7 @@ import Link from "next/link"
 import { BookOpen, Loader2 } from "lucide-react"
 
 import { BookCard } from "@/components/books/BookCard"
+import { FriendlyErrorCard } from "@/components/ui/FriendlyErrorCard"
 import { API_BASE_URL } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
@@ -150,15 +151,16 @@ export function AllBooksCatalog({ initialCategory }: AllBooksCatalogProps) {
           </p>
         </div>
       ) : error ? (
-        <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-2xl border border-destructive/30 bg-card p-10 text-center">
-          <p className="text-sm font-medium text-destructive">{error}</p>
-          <button
-            type="button"
-            onClick={handleRetry}
-            className="rounded-full bg-[#0B4635] px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#09392b]"
-          >
-            Try Again
-          </button>
+        <div className="py-4">
+          <FriendlyErrorCard
+            variant="server"
+            badge="Library Unavailable"
+            title="Unable to Load the Catalog"
+            description="We're having trouble reaching the library shelf right now. Please try again in a moment."
+            onRetry={handleRetry}
+            secondaryHref="/"
+            secondaryLabel="Back to Home"
+          />
         </div>
       ) : filteredBooks.length === 0 ? (
         <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-10 text-center">

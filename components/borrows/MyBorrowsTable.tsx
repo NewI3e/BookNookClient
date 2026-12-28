@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { BookOpen, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 
+import { FriendlyErrorCard } from "@/components/ui/FriendlyErrorCard"
 import { API_BASE_URL, useAuth } from "@/lib/auth"
 
 interface BorrowRecord {
@@ -166,18 +167,19 @@ export function MyBorrowsTable() {
           </p>
         </div>
       ) : error ? (
-        <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-2xl border border-destructive/30 bg-card p-10 text-center">
-          <p className="text-sm font-medium text-destructive">{error}</p>
-          <button
-            type="button"
-            onClick={() => {
+        <div className="py-4">
+          <FriendlyErrorCard
+            variant="server"
+            badge="Queue Unavailable"
+            title="Unable to Load Your Borrows"
+            description="We couldn't fetch your borrowed books right now. Please try again in a moment."
+            onRetry={() => {
               setIsLoading(true)
               setReloadKey((k) => k + 1)
             }}
-            className="rounded-full bg-[#0B4635] px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#09392b]"
-          >
-            Try Again
-          </button>
+            secondaryHref="/books"
+            secondaryLabel="Browse All Books"
+          />
         </div>
       ) : borrows.length === 0 ? (
         <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-10 text-center">

@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner"
 
 import type { Book } from "@/components/books/AllBooksCatalog"
+import { FriendlyErrorCard } from "@/components/ui/FriendlyErrorCard"
 import { API_BASE_URL, useAuth } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
@@ -37,7 +38,10 @@ export function BookDetailsView({ bookId }: BookDetailsViewProps) {
 
   const [book, setBook] = React.useState<Book | null>(null)
   const [isLoading, setIsLoading] = React.useState(true)
-  const [error, setError] = React.useState<string | null>(null)
+  const [errorType, setErrorType] = React.useState<"not-found" | "server" | null>(
+    null
+  )
+  const [reloadKey, setReloadKey] = React.useState(0)
 
   const [borrowModalOpen, setBorrowModalOpen] = React.useState(false)
   const [returnDate, setReturnDate] = React.useState(getDefaultReturnDate)
@@ -59,24 +63,26 @@ export function BookDetailsView({ bookId }: BookDetailsViewProps) {
 
     fetch(`${API_BASE_URL}/books/${bookId}`, { cache: "no-store" })
       .then(async (res) => {
-        const data = await res.json().catch(() => null)
-        if (!res.ok) {
-          throw new Error(data?.message || "Failed to load book details.")
+        if (res.status === 400 || res.status === 404) {
+          throw new Error("NOT_FOUND")
         }
-        return data as Book
+        if (!res.ok) {
+          throw new Error("SERVER_ERROR")
+        }
+        return res.json() as Promise<Book>
       })
       .then((data) => {
         if (!cancelled) {
           setBook(data)
-          setError(null)
+          setErrorType(null)
         }
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Unable to load book details."
+          setErrorType(
+            err instanceof Error && err.message === "NOT_FOUND"
+              ? "not-found"
+              : "server"
           )
         }
       })
@@ -89,7 +95,7 @@ export function BookDetailsView({ bookId }: BookDetailsViewProps) {
     return () => {
       cancelled = true
     }
-  }, [bookId])
+  }, [bookId, reloadKey])
 
   async function handleConfirmBorrow(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -167,21 +173,33 @@ export function BookDetailsView({ bookId }: BookDetailsViewProps) {
     )
   }
 
-  if (error || !book) {
+  if (errorType || !book) {
     return (
-      <section className="mx-auto max-w-3xl px-4 py-12 text-center sm:px-6">
-        <div className="rounded-2xl border border-border bg-card p-10 shadow-sm">
-          <p className="text-sm font-medium text-destructive">
-            {error || "Book not found."}
-          </p>
-          <Link
-            href="/books"
-            className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#0B4635] px-5 py-2.5 text-xs font-medium text-white transition-colors hover:bg-[#09392b]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Back to All Books
-          </Link>
-        </div>
+      <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+        {errorType === "not-found" || !errorType ? (
+          <FriendlyErrorCard
+            variant="not-found"
+            badge="Book Not Found"
+            title="We Couldn't Find That Book"
+            description="This book link may be outdated or the title is no longer on the shelf."
+            secondaryHref="/"
+            secondaryLabel="Back to Home"
+          />
+        ) : (
+          <FriendlyErrorCard
+            variant="server"
+            badge="Connection Issue"
+            title="Unable to Load Book Details"
+            description="We're having trouble reaching the library right now. Please try again in a moment."
+            onRetry={() => {
+              setIsLoading(true)
+              setErrorType(null)
+              setReloadKey((k) => k + 1)
+            }}
+            secondaryHref="/books"
+            secondaryLabel="Browse All Books"
+          />
+        )}
       </section>
     )
   }
